@@ -36,6 +36,7 @@ h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.05; }
 .marca { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 650; font-size: 1.05rem; color: #fff; }
 .marca strong { font-weight: 800; }
 .marca-simbolo { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); color: #fff; font-weight: 900; }
+.marca-logo { display: block; flex: none; width: 38px; height: 38px; border-radius: 11px; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3), 0 8px 20px -8px rgba(2, 6, 23, 0.6); }
 .botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 10px; border: 1px solid transparent; font: inherit; font-size: 0.95rem; font-weight: 650; text-decoration: none; cursor: pointer; white-space: nowrap; background: var(--indigo); color: #fff; transition: transform var(--t), background var(--t), box-shadow var(--t), border-color var(--t); }
 .botao:hover { background: var(--indigo-escuro); transform: translateY(-1px); box-shadow: 0 10px 24px -10px rgba(79, 70, 229, 0.7); }
 .botao-branco { background: #fff; color: #3730a3; }
@@ -246,3 +247,18 @@ html:not(.js) #nav { position: static; opacity: 1; visibility: visible; transfor
   .faixa-trilho { width: auto; flex-wrap: wrap; justify-content: center; }
   .faixa-itens[aria-hidden="true"] { display: none; }
 }
+
+/* ---------- Sobre nós ---------- */
+#nav > a[aria-current="page"] { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.rodape a { color: #e0e7ff; }
+.hero-curto { min-height: auto; grid-template-columns: 1fr; padding-top: clamp(140px, 16vw, 200px); padding-bottom: clamp(80px, 10vw, 120px); }
+.hero-curto h1 { max-width: 14ch; }
+.equipe { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.pessoa { position: relative; overflow: hidden; padding: 36px 32px 32px; border-radius: 22px; background: var(--branco); border: 1px solid var(--linha); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06); transition: transform var(--t), box-shadow var(--t); }
+.pessoa::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px; background: var(--grad); }
+.pessoa:hover { transform: translateY(-6px); box-shadow: 0 30px 60px -30px rgba(79, 70, 229, 0.5); }
+.pessoa-avatar { display: grid; place-items: center; width: 96px; height: 96px; margin-bottom: 28px; border-radius: 28px; background: var(--grad); color: #fff; font-size: 2rem; font-weight: 850; letter-spacing: -0.02em; box-shadow: 0 16px 32px -16px rgba(79, 70, 229, 0.8); }
+.pessoa h3 { font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem); font-weight: 850; }
+.pessoa-cargo { margin: 8px 0 16px; font-size: 0.9rem; font-weight: 750; letter-spacing: 0.1em; text-transform: uppercase; color: var(--indigo); }
+.pessoa p:last-child { margin: 0; font-size: 1.25rem; color: var(--suave); }
+@media (max-width: 960px) { .equipe { grid-template-columns: 1fr; max-width: 560px; } }
