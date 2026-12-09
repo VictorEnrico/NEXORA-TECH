@@ -48,3 +48,13 @@ export function validarUsuario(entrada: Record<string, unknown>, { exigirFuncion
   v.verificar();
   return { id_funcionario: id_funcionario!, login: login!.toLowerCase(), perfil: perfil! };
 }
+
+/** Quem está logado — guardado na sessão e recarregado do banco a cada requisição. */
+export interface UsuarioLogado {
+  id_usuario: number;
+  id_funcionario: number;
+  id_departamento: number;
+  nome: string;
+  login: string;
+  perfil: Perfil;
+}
