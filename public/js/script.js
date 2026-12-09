@@ -1,39 +1,62 @@
-// Nexora Technologies — interações demonstrativas
+// Nexora Technologies — interações do site institucional
 (function () {
   var menu = document.getElementById("nav");
   var menuBtn = document.getElementById("menuBtn");
-  var themeBtn = document.getElementById("themeBtn");
-  var navLinks = document.querySelectorAll("#nav a");
-  var form = document.getElementById("contactForm");
-  var formMessage = document.getElementById("formMessage");
+  var topo = document.querySelector(".topo");
 
-  if (menuBtn && menu) {
+  function definirMenu(aberto) {
+    if (!menu || !menuBtn) return;
+    menu.classList.toggle("aberto", aberto);
+    menuBtn.setAttribute("aria-expanded", aberto ? "true" : "false");
+    menuBtn.querySelector(".sr-only").textContent = aberto ? "Fechar menu" : "Abrir menu";
+    document.body.classList.toggle("sem-rolagem", aberto);
+  }
+  if (menuBtn) {
     menuBtn.addEventListener("click", function () {
-      var open = menu.classList.toggle("open");
-      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-      menuBtn.textContent = open ? "✕" : "☰";
+      definirMenu(!menu.classList.contains("aberto"));
     });
   }
-
-  for (var i = 0; i < navLinks.length; i++) {
-    navLinks[i].addEventListener("click", function () {
-      for (var j = 0; j < navLinks.length; j++) navLinks[j].classList.remove("active");
-      this.classList.add("active");
-      if (menu) menu.classList.remove("open");
-      if (menuBtn) {
-        menuBtn.setAttribute("aria-expanded", "false");
-        menuBtn.textContent = "☰";
-      }
+  if (menu) {
+    menu.addEventListener("click", function (e) {
+      if (e.target.tagName === "A") definirMenu(false);
     });
   }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && menu && menu.classList.contains("aberto")) {
+      definirMenu(false);
+      menuBtn.focus();
+    }
+  });
 
-  if (themeBtn) {
-    themeBtn.addEventListener("click", function () {
-      document.body.classList.toggle("light-mode");
-      themeBtn.textContent = document.body.classList.contains("light-mode") ? "☀" : "◐";
-    });
+  // Topo fica sólido ao rolar
+  function aoRolar() {
+    if (topo) topo.classList.toggle("rolado", window.scrollY > 10);
+  }
+  window.addEventListener("scroll", aoRolar, { passive: true });
+  aoRolar();
+
+  // Elementos aparecem ao entrar na tela
+  var revelar = document.querySelectorAll(".revelar");
+  if ("IntersectionObserver" in window) {
+    var obs = new IntersectionObserver(
+      function (entradas) {
+        entradas.forEach(function (en) {
+          if (en.isIntersecting) {
+            en.target.classList.add("visivel");
+            obs.unobserve(en.target);
+          }
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px" }
+    );
+    revelar.forEach(function (el) { obs.observe(el); });
+  } else {
+    revelar.forEach(function (el) { el.classList.add("visivel"); });
   }
 
+  // Formulário demonstrativo
+  var form = document.getElementById("contactForm");
+  var msg = document.getElementById("formMessage");
   if (form) {
     form.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -41,7 +64,7 @@
         form.reportValidity();
         return;
       }
-      if (formMessage) formMessage.textContent = "Solicitação validada! Esta é uma demonstração; nenhum dado foi enviado.";
+      if (msg) msg.textContent = "Recebido! (demonstração — nada foi enviado)";
       form.reset();
     });
   }
