@@ -1,0 +1,52 @@
+# Definição de Pronto (2.5): lint, testes unitários e de integração passando antes do merge na main
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  qualidade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - run: npm run build
+
+  integracao-mysql:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: nexora_ti_test
+          MYSQL_USER: nexora
+          MYSQL_PASSWORD: nexora_ci
+          MYSQL_ROOT_PASSWORD: root_ci
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_CLIENT: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: nexora
+      DB_PASSWORD: nexora_ci
+      DB_NAME: nexora_ti_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx jest tests/integration tests/system --runInBand

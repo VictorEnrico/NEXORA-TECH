@@ -1,0 +1,12 @@
+<%- include('../partials/head') %>
+<h1><%= titulo %></h1>
+<section class="cartao estreito">
+  <%- include('../partials/erroForm') %>
+  <form method="post" action="/departamentos<%= valores.id_departamento ? '/' + valores.id_departamento : '' %>" novalidate>
+    <%- include('../partials/csrf') %>
+    <%- campo({ nome: 'nome', rotulo: 'Nome', valor: valores.nome, erros, obrigatorio: true, attrs: 'maxlength="80"' }) %>
+    <%- campo({ nome: 'andar', rotulo: 'Andar', valor: valores.andar, erros, obrigatorio: true, opcoes: andares, vazio: 'Selecione' }) %>
+    <div class="acoes"><button class="botao" type="submit">Salvar</button><a href="/departamentos">Cancelar</a></div>
+  </form>
+</section>
+<%- include('../partials/foot') %>

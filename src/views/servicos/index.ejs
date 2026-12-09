@@ -1,0 +1,12 @@
+<%- include('../partials/head') %>
+<div class="cabecalho"><h1>Catálogo de serviços de TI</h1><% if (pode('servicos:gerenciar')) { %><a class="botao" href="/servicos/novo">Novo serviço</a><% } %></div>
+<table>
+  <thead><tr><th scope="col">Serviço</th><th scope="col">Descrição</th><th scope="col">Departamento responsável</th><th scope="col">Criticidade</th><th scope="col">Situação</th><% if (pode('servicos:gerenciar')) { %><th scope="col"><span class="sr-only">Ações</span></th><% } %></tr></thead>
+  <tbody>
+  <% for (const s of servicos) { %>
+    <tr><td><%= s.nome %></td><td><%= s.descricao || '—' %></td><td><%= s.departamento %></td><td><%- selo('crit-' + s.criticidade, ROTULO_CRITICIDADE[s.criticidade]) %></td><td><%- s.ativo ? selo('ativo', 'Ativo') : selo('inativo', 'Inativo') %></td>
+    <% if (pode('servicos:gerenciar')) { %><td><a href="/servicos/<%= s.id_servico %>/editar">Editar<span class="sr-only"> <%= s.nome %></span></a></td><% } %></tr>
+  <% } %>
+  </tbody>
+</table>
+<%- include('../partials/foot') %>

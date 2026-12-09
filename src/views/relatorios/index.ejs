@@ -1,0 +1,59 @@
+<%- include('../partials/head') %>
+<h1>Relatórios gerenciais</h1>
+<%- include('../partials/erroForm') %>
+<form class="filtros" method="get" action="/relatorios" aria-label="Filtro dos relatórios">
+  <%- campo({ nome: 'inicio', rotulo: 'De', tipo: 'date', valor: relatorio ? relatorio.filtro.inicio : q.inicio, erros }) %>
+  <%- campo({ nome: 'fim', rotulo: 'Até', tipo: 'date', valor: relatorio ? relatorio.filtro.fim : q.fim, erros }) %>
+  <%- campo({ nome: 'id_departamento', rotulo: 'Departamento', valor: q.id_departamento, opcoes: opcoes(departamentos, 'id_departamento', 'nome'), vazio: 'Todos' }) %>
+  <%- campo({ nome: 'prioridade', rotulo: 'Prioridade', valor: q.prioridade, opcoes: prioridades, vazio: 'Todas' }) %>
+  <div class="acoes"><button class="botao" type="submit">Gerar</button></div>
+</form>
+
+<% if (relatorio) { %>
+<p class="destaque" role="status"><strong><%= relatorio.total %></strong> chamado(s) abertos de <%= formatarData(relatorio.filtro.inicio, false) %> a <%= formatarData(relatorio.filtro.fim, false) %>.</p>
+<div class="duas-colunas">
+  <section class="cartao" aria-labelledby="t-dep">
+    <h2 id="t-dep">Chamados por departamento</h2>
+    <table>
+      <thead><tr><th scope="col">Departamento</th><th scope="col" class="num">Chamados</th></tr></thead>
+      <tbody><% for (const r of relatorio.porDepartamento) { %><tr><td><%= r.departamento %></td><td class="num"><%= r.total %></td></tr><% } %>
+      <% if (!relatorio.porDepartamento.length) { %><tr><td colspan="2">Sem chamados no período.</td></tr><% } %></tbody>
+      <tfoot><tr><th scope="row">Total</th><td class="num"><%= relatorio.total %></td></tr></tfoot>
+    </table>
+  </section>
+  <section class="cartao" aria-labelledby="t-pri">
+    <h2 id="t-pri">Chamados por prioridade</h2>
+    <table>
+      <thead><tr><th scope="col">Prioridade</th><th scope="col" class="num">Chamados</th></tr></thead>
+      <tbody><% for (const r of relatorio.porPrioridade) { %><tr><td><%= r.prioridade ? ROTULO_PRIORIDADE[r.prioridade] : 'A definir' %></td><td class="num"><%= r.total %></td></tr><% } %></tbody>
+    </table>
+    <h3>Por status</h3>
+    <table>
+      <thead><tr><th scope="col">Status</th><th scope="col" class="num">Chamados</th></tr></thead>
+      <tbody><% for (const r of relatorio.porStatus) { %><tr><td><%= ROTULO_STATUS_CHAMADO[r.status] %></td><td class="num"><%= r.total %></td></tr><% } %></tbody>
+    </table>
+  </section>
+</div>
+
+<section class="cartao" aria-labelledby="t-tempo">
+  <h2 id="t-tempo">Tempo de resolução</h2>
+  <p>Média geral: <strong><%= horas(relatorio.tempoResolucao.media_horas) %></strong> em <%= relatorio.tempoResolucao.resolvidos %> chamado(s) resolvido(s), da abertura à resolução.</p>
+  <table>
+    <thead><tr><th scope="col">Prioridade</th><th scope="col" class="num">Resolvidos</th><th scope="col" class="num">Tempo médio</th></tr></thead>
+    <tbody><% for (const r of relatorio.tempoResolucao.porPrioridade) { %><tr><td><%= r.prioridade ? ROTULO_PRIORIDADE[r.prioridade] : 'A definir' %></td><td class="num"><%= r.resolvidos %></td><td class="num"><%= horas(r.media_horas) %></td></tr><% } %></tbody>
+  </table>
+</section>
+
+<section class="cartao" aria-labelledby="t-custo">
+  <h2 id="t-custo">Custo de manutenção por dispositivo</h2>
+  <table>
+    <thead><tr><th scope="col">Dispositivo</th><th scope="col">Departamento</th><th scope="col" class="num">Manutenções</th><th scope="col" class="num">Custo total</th></tr></thead>
+    <tbody>
+      <% for (const c of relatorio.custos) { %><tr><td><% if (pode('inventario:ver')) { %><a href="/dispositivos/<%= c.id_dispositivo %>"><%= c.dispositivo %></a><% } else { %><%= c.dispositivo %><% } %></td><td><%= c.departamento %></td><td class="num"><%= c.manutencoes %></td><td class="num"><%= formatarDinheiro(c.custo_total) %></td></tr><% } %>
+      <% if (!relatorio.custos.length) { %><tr><td colspan="4">Sem manutenções no período.</td></tr><% } %>
+    </tbody>
+    <tfoot><tr><th scope="row" colspan="3">Total</th><td class="num"><%= formatarDinheiro(relatorio.custoTotal) %></td></tr></tfoot>
+  </table>
+</section>
+<% } %>
+<%- include('../partials/foot') %>

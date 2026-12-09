@@ -1,0 +1,8 @@
+<%- include('partials/head') %>
+<div class="pagina-erro">
+  <p class="codigo-erro" aria-hidden="true"><%= status %></p>
+  <h1><%= titulo %></h1>
+  <p class="destaque suave"><%= mensagem %></p>
+  <p><a class="botao" href="<%= usuario ? '/painel' : '/login' %>"><%= usuario ? 'Voltar ao painel' : 'Ir para o login' %></a></p>
+</div>
+<%- include('partials/foot') %>

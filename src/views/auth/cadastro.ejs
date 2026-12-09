@@ -1,0 +1,23 @@
+<%- include('../partials/head') %>
+<div class="login">
+  <%- include('../partials/loginMarca', { frase: 'Seu acesso pronto em um minuto.' }) %>
+  <section class="login-form" aria-labelledby="titulo-cadastro">
+    <div class="login-caixa">
+      <h1 id="titulo-cadastro">Criar acesso</h1>
+      <p class="suave">Para funcionários já cadastrados pela TI. Confirme seu CPF e e-mail e escolha login e senha.</p>
+      <%- include('../partials/erroForm') %>
+      <form method="post" action="/cadastro" novalidate>
+        <%- include('../partials/csrf') %>
+        <%- campo({ nome: 'cpf', rotulo: 'CPF', valor: valores.cpf, erros, obrigatorio: true, attrs: 'inputmode="numeric" maxlength="14" autocomplete="off" autofocus' }) %>
+        <%- campo({ nome: 'email', rotulo: 'E-mail corporativo', tipo: 'email', valor: valores.email, erros, obrigatorio: true, attrs: 'autocomplete="email"' }) %>
+        <%- campo({ nome: 'login', rotulo: 'Escolha um login', valor: valores.login, erros, obrigatorio: true, ajuda: 'Letras, números, ponto, hífen ou sublinhado.', attrs: 'maxlength="40" autocomplete="username"' }) %>
+        <%- campo({ nome: 'senha', rotulo: 'Senha', tipo: 'password', erros, obrigatorio: true, ajuda: 'De 8 a 72 caracteres, com letras e números.', attrs: 'autocomplete="new-password"' }) %>
+        <%- campo({ nome: 'confirmacao', rotulo: 'Confirme a senha', tipo: 'password', erros, obrigatorio: true, attrs: 'autocomplete="new-password"' }) %>
+        <button class="botao botao-grande" type="submit">Criar meu acesso</button>
+      </form>
+      <p class="login-alterna">Já tem login? <a href="/login">Entrar</a></p>
+      <a class="voltar" href="/">← Voltar ao site da Nexora</a>
+    </div>
+  </section>
+</div>
+<%- include('../partials/foot') %>

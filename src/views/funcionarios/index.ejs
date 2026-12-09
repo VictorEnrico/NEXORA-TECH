@@ -1,0 +1,29 @@
+<%- include('../partials/head') %>
+<div class="cabecalho"><h1>Funcionários</h1><a class="botao" href="/funcionarios/novo">Novo funcionário</a></div>
+<form class="filtros" method="get" action="/funcionarios" role="search" aria-label="Filtrar funcionários">
+  <%- campo({ nome: 'busca', rotulo: 'Nome, e-mail ou CPF', valor: filtro.busca }) %>
+  <%- campo({ nome: 'id_departamento', rotulo: 'Departamento', valor: filtro.id_departamento, opcoes: opcoes(departamentos, 'id_departamento', 'nome'), vazio: 'Todos' }) %>
+  <div class="acoes"><button class="botao botao-secundario" type="submit">Filtrar</button></div>
+</form>
+<table>
+  <thead><tr><th scope="col">Nome</th><th scope="col">CPF</th><th scope="col">E-mail</th><th scope="col">Departamento</th><th scope="col">Usuário</th><th scope="col">Situação</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+  <tbody>
+  <% for (const f of funcionarios) { %>
+    <tr>
+      <td><%= f.nome %><% if (f.cargo) { %><br><span class="suave pequeno"><%= f.cargo %></span><% } %></td>
+      <td><%= formatarCpf(f.cpf) %></td><td><%= f.email %></td><td><%= f.departamento %></td>
+      <td><% if (f.login) { %><%= f.login %> (<%= ROTULO_PERFIL[f.perfil] %>)<% } else if (f.ativo) { %><a href="/usuarios/novo?id_funcionario=<%= f.id_funcionario %>">Criar usuário</a><% } else { %>—<% } %></td>
+      <td><%- f.ativo ? selo('ativo', 'Ativo') : selo('inativo', 'Desligado') %></td>
+      <td class="acoes-linha">
+        <a href="/funcionarios/<%= f.id_funcionario %>/editar">Editar<span class="sr-only"> <%= f.nome %></span></a>
+        <form method="post" action="/funcionarios/<%= f.id_funcionario %>/<%= f.ativo ? 'desligar' : 'reativar' %>">
+          <%- include('../partials/csrf') %>
+          <button class="botao-link" type="submit"><%= f.ativo ? 'Desligar' : 'Reativar' %><span class="sr-only"> <%= f.nome %></span></button>
+        </form>
+      </td>
+    </tr>
+  <% } %>
+  <% if (!funcionarios.length) { %><tr><td colspan="7">Nenhum funcionário encontrado.</td></tr><% } %>
+  </tbody>
+</table>
+<%- include('../partials/foot') %>

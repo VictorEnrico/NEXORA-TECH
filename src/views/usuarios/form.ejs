@@ -1,0 +1,26 @@
+<%- include('../partials/head') %>
+<h1><%= titulo %></h1>
+<section class="cartao estreito">
+  <%- include('../partials/erroForm') %>
+  <form method="post" action="/usuarios<%= edicao ? '/' + valores.id_usuario : '' %>" novalidate>
+    <%- include('../partials/csrf') %>
+    <% if (edicao) { %>
+      <p><strong>Funcionário:</strong> <%= valores.nome %></p>
+    <% } else { %>
+      <%- campo({ nome: 'id_funcionario', rotulo: 'Funcionário', valor: valores.id_funcionario, erros, obrigatorio: true, opcoes: opcoes(funcionarios, 'id_funcionario', 'nome'), vazio: funcionarios.length ? 'Selecione' : 'Todos os funcionários já têm usuário', ajuda: 'Cada funcionário tem no máximo um usuário.' }) %>
+    <% } %>
+    <%- campo({ nome: 'login', rotulo: 'Login', valor: valores.login, erros, obrigatorio: true, attrs: 'maxlength="40" autocomplete="off"' }) %>
+    <%- campo({ nome: 'perfil', rotulo: 'Perfil', valor: valores.perfil, erros, obrigatorio: true, opcoes: perfis, vazio: 'Selecione' }) %>
+    <% if (edicao) { %>
+      <div class="campo campo-check">
+        <input type="checkbox" id="f-ativo" name="ativo" value="1" <%= Number(valores.ativo) === 1 || valores.ativo === '1' ? 'checked' : '' %>>
+        <label for="f-ativo">Usuário ativo</label>
+      </div>
+      <%- campo({ nome: 'nova_senha', rotulo: 'Definir nova senha (opcional)', tipo: 'password', erros, ajuda: 'Deixe em branco para manter. Também desbloqueia a conta.', attrs: 'autocomplete="new-password"' }) %>
+    <% } else { %>
+      <%- campo({ nome: 'senha', rotulo: 'Senha inicial', tipo: 'password', erros, obrigatorio: true, ajuda: 'De 8 a 72 caracteres, com letras e números. O usuário pode trocá-la depois.', attrs: 'autocomplete="new-password"' }) %>
+    <% } %>
+    <div class="acoes"><button class="botao" type="submit">Salvar</button><a href="/usuarios">Cancelar</a></div>
+  </form>
+</section>
+<%- include('../partials/foot') %>

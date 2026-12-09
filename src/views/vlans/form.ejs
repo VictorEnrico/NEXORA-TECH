@@ -1,0 +1,18 @@
+<%- include('../partials/head') %>
+<h1><%= titulo %></h1>
+<section class="cartao estreito">
+  <%- include('../partials/erroForm') %>
+  <form method="post" action="/vlans<%= edicao ? '/' + valores.id_vlan : '' %>" novalidate>
+    <%- include('../partials/csrf') %>
+    <% if (edicao) { %><p><strong>VLAN <%= valores.id_vlan %></strong></p><% } else { %>
+    <%- campo({ nome: 'id_vlan', rotulo: 'Número da VLAN', tipo: 'number', valor: valores.id_vlan, erros, obrigatorio: true, attrs: 'min="1" max="4094"' }) %>
+    <% } %>
+    <%- campo({ nome: 'nome', rotulo: 'Nome', valor: valores.nome, erros, obrigatorio: true, attrs: 'maxlength="60"' }) %>
+    <%- campo({ nome: 'sub_rede', rotulo: 'Endereço da sub-rede', valor: valores.sub_rede, erros, obrigatorio: true, ajuda: 'Ex.: 192.168.40.0', attrs: 'inputmode="decimal"' }) %>
+    <%- campo({ nome: 'mascara', rotulo: 'Máscara', valor: valores.mascara || '255.255.255.0', erros, obrigatorio: true, attrs: 'inputmode="decimal"' }) %>
+    <%- campo({ nome: 'gateway', rotulo: 'Gateway', valor: valores.gateway, erros, obrigatorio: true, ajuda: 'Precisa estar dentro da sub-rede.', attrs: 'inputmode="decimal"' }) %>
+    <%- campo({ nome: 'finalidade', rotulo: 'Finalidade', valor: valores.finalidade, erros, obrigatorio: true, attrs: 'maxlength="160"' }) %>
+    <div class="acoes"><button class="botao" type="submit">Salvar</button><a href="/vlans">Cancelar</a></div>
+  </form>
+</section>
+<%- include('../partials/foot') %>

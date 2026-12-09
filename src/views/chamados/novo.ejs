@@ -1,0 +1,13 @@
+<%- include('../partials/head') %>
+<h1>Abrir chamado</h1>
+<section class="cartao estreito">
+  <%- include('../partials/erroForm') %>
+  <form method="post" action="/chamados" novalidate>
+    <%- include('../partials/csrf') %>
+    <%- campo({ nome: 'assunto', rotulo: 'Assunto', valor: valores.assunto, erros, obrigatorio: true, ajuda: 'Uma frase curta. Ex.: “Impressora não imprime”.', attrs: 'maxlength="120" autofocus' }) %>
+    <%- campo({ nome: 'descricao', rotulo: 'Descreva o problema', tipo: 'textarea', valor: valores.descricao, erros, obrigatorio: true, ajuda: 'O que aconteceu, desde quando e onde.', attrs: 'maxlength="5000"' }) %>
+    <%- campo({ nome: 'id_dispositivo', rotulo: 'Equipamento afetado (opcional)', valor: valores.id_dispositivo, erros, opcoes: opcoes(dispositivos, 'id_dispositivo', d => d.nome + ' — ' + d.tipo + (d.sala ? ', ' + d.sala : '')), vazio: 'Não sei / nenhum' }) %>
+    <div class="acoes"><button class="botao" type="submit">Enviar chamado</button><a href="/chamados">Cancelar</a></div>
+  </form>
+</section>
+<%- include('../partials/foot') %>

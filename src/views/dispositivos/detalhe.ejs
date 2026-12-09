@@ -1,0 +1,60 @@
+<%- include('../partials/head') %>
+<div class="cabecalho">
+  <h1><%= dispositivo.nome %> <%- selo(dispositivo.status, ROTULO_STATUS_DISPOSITIVO[dispositivo.status]) %></h1>
+  <div class="acoes">
+    <% if (pode('manutencao:registrar')) { %><a class="botao" href="/manutencoes/nova?id_dispositivo=<%= dispositivo.id_dispositivo %>">Registrar manutenção</a><% } %>
+    <% if (pode('inventario:gerenciar')) { %><a class="botao botao-secundario" href="/dispositivos/<%= dispositivo.id_dispositivo %>/editar">Editar</a><% } %>
+  </div>
+</div>
+<div class="duas-colunas">
+  <section class="cartao" aria-labelledby="t-dados">
+    <h2 id="t-dados">Dados</h2>
+    <dl class="dados">
+      <dt>Tipo</dt><dd><%= dispositivo.tipo %></dd>
+      <dt>Modelo</dt><dd><%= dispositivo.modelo %></dd>
+      <dt>MAC</dt><dd class="mono"><%= dispositivo.mac %></dd>
+      <dt>Local</dt><dd><%= ANDARES[dispositivo.andar] %><%= dispositivo.sala ? ' — ' + dispositivo.sala : '' %></dd>
+      <dt>Departamento</dt><dd><%= dispositivo.departamento %></dd>
+      <dt>VLAN</dt><dd><a href="/vlans/<%= dispositivo.id_vlan %>"><%= dispositivo.id_vlan %> — <%= dispositivo.vlan %></a></dd>
+      <dt>IPs</dt><dd class="mono"><%= ips.length ? ips.map(i => i.endereco).join(', ') : 'Nenhum' %></dd>
+      <% if (servidor) { %><dt>Servidor</dt><dd><%= servidor.servico %> · <%= servidor.sistema_operacional %> · <%= ROTULO_AMBIENTE[servidor.ambiente] %></dd><% } %>
+    </dl>
+    <% if (!servidor && pode('inventario:gerenciar') && dispositivo.tipo === 'Servidor') { %><p><a href="/servidores/novo?id_dispositivo=<%= dispositivo.id_dispositivo %>">Cadastrar dados de servidor</a></p><% } %>
+  </section>
+  <% if (pode('inventario:alterar-status')) { %>
+  <section class="cartao" aria-labelledby="t-status">
+    <h2 id="t-status">Alterar status</h2>
+    <form method="post" action="/dispositivos/<%= dispositivo.id_dispositivo %>/status">
+      <%- include('../partials/csrf') %>
+      <%- campo({ nome: 'status', rotulo: 'Novo status', valor: dispositivo.status, opcoes: Object.entries(ROTULO_STATUS_DISPOSITIVO).map(([valor, texto]) => ({ valor, texto })) }) %>
+      <button class="botao" type="submit">Salvar status</button>
+    </form>
+    <p class="suave pequeno">Com manutenção em aberto o dispositivo fica “em manutenção” até ela ser concluída.</p>
+  </section>
+  <% } %>
+</div>
+
+<section aria-labelledby="t-hist">
+  <h2 id="t-hist">Histórico de manutenções</h2>
+  <% if (!manutencoes.length) { %><p class="suave">Nenhuma manutenção registrada.</p><% } else { %>
+  <table>
+    <thead><tr><th scope="col">Data</th><th scope="col">Descrição</th><th scope="col">Técnico</th><th scope="col">Chamado</th><th scope="col" class="num">Custo</th><th scope="col">Situação</th></tr></thead>
+    <tbody>
+    <% for (const m of manutencoes) { %>
+      <tr>
+        <td><%= formatarData(m.data_manutencao, false) %></td><td><%= m.descricao %></td><td><%= m.tecnico %></td>
+        <td><%- m.id_chamado ? `<a href="/chamados/${m.id_chamado}">#${m.id_chamado}</a>` : '—' %></td>
+        <td class="num"><%= formatarDinheiro(m.custo) %></td>
+        <td><% if (m.data_conclusao) { %>Concluída em <%= formatarData(m.data_conclusao) %><% } else { %>
+          <%- selo('em_manutencao', 'Em aberto') %>
+          <% if (pode('manutencao:registrar')) { %><form class="em-linha" method="post" action="/manutencoes/<%= m.id_manutencao %>/concluir"><%- include('../partials/csrf') %><input type="hidden" name="volta" value="/dispositivos/<%= dispositivo.id_dispositivo %>"><button class="botao botao-pequeno" type="submit">Concluir</button></form><% } %>
+        <% } %></td>
+      </tr>
+    <% } %>
+    </tbody>
+    <tfoot><tr><th scope="row" colspan="4">Total</th><td class="num"><%= formatarDinheiro(manutencoes.reduce((s, m) => s + Number(m.custo), 0)) %></td><td></td></tr></tfoot>
+  </table>
+  <% } %>
+</section>
+<p><a href="/dispositivos">Voltar ao inventário</a></p>
+<%- include('../partials/foot') %>

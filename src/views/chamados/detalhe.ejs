@@ -1,0 +1,76 @@
+<%- include('../partials/head') %>
+<div class="cabecalho"><h1>Chamado #<%= chamado.id_chamado %> <%- selo(chamado.status, ROTULO_STATUS_CHAMADO[chamado.status]) %></h1></div>
+<div class="duas-colunas">
+  <section class="cartao" aria-labelledby="t-chamado">
+    <h2 id="t-chamado"><%= chamado.assunto %></h2>
+    <p class="quebra"><%= chamado.descricao %></p>
+    <dl class="dados">
+      <dt>Solicitante</dt><dd><%= chamado.solicitante %> (<%= chamado.departamento %>)</dd>
+      <dt>Equipamento</dt><dd><% if (chamado.id_dispositivo && atende) { %><a href="/dispositivos/<%= chamado.id_dispositivo %>"><%= chamado.dispositivo %></a><% } else { %><%= chamado.dispositivo || '—' %><% } %></dd>
+      <dt>Prioridade</dt><dd><%= chamado.prioridade ? ROTULO_PRIORIDADE[chamado.prioridade] : 'A definir pela TI' %></dd>
+      <dt>Técnico</dt><dd><%= chamado.tecnico || 'Aguardando técnico' %></dd>
+      <dt>Aberto em</dt><dd><%= formatarData(chamado.data_abertura) %></dd>
+      <dt>Resolvido em</dt><dd><%= formatarData(chamado.data_resolucao) %></dd>
+      <dt>Fechado em</dt><dd><%= formatarData(chamado.data_fechamento) %></dd>
+      <dt>Serviços afetados</dt><dd><%= servicos.length ? servicos.map(s => s.nome).join(', ') : '—' %></dd>
+    </dl>
+  </section>
+
+  <% if (atende && chamado.status !== 'FECHADO') { %>
+  <section class="cartao" aria-labelledby="t-atender">
+    <h2 id="t-atender">Atendimento</h2>
+    <form method="post" action="/chamados/<%= chamado.id_chamado %>/assumir">
+      <%- include('../partials/csrf') %>
+      <%- campo({ nome: 'id_tecnico', rotulo: 'Responsável', valor: chamado.id_tecnico || usuario.id_funcionario, opcoes: opcoes(tecnicos, 'id_funcionario', 'nome') }) %>
+      <%- campo({ nome: 'prioridade', rotulo: 'Prioridade', valor: chamado.prioridade, opcoes: prioridades, vazio: 'A definir' }) %>
+      <button class="botao" type="submit"><%= chamado.id_tecnico ? 'Salvar responsável e prioridade' : 'Assumir chamado' %></button>
+    </form>
+
+    <% if (proximos.length) { %>
+    <form method="post" action="/chamados/<%= chamado.id_chamado %>/status">
+      <%- include('../partials/csrf') %>
+      <%- campo({ nome: 'status', rotulo: 'Mudar status para', opcoes: proximos }) %>
+      <button class="botao botao-secundario" type="submit">Mudar status</button>
+    </form>
+    <% } %>
+
+    <form method="post" action="/chamados/<%= chamado.id_chamado %>/servicos">
+      <%- include('../partials/csrf') %>
+      <% const disponiveis = catalogo.filter(c => !servicos.some(s => s.id_servico === c.id_servico)); %>
+      <fieldset>
+        <legend>Vincular serviços de TI afetados</legend>
+        <% if (!disponiveis.length) { %><p class="suave">Todos os serviços já estão vinculados.</p><% } %>
+        <% for (const sv of disponiveis) { %>
+          <div class="campo-check"><input type="checkbox" id="sv-<%= sv.id_servico %>" name="id_servico" value="<%= sv.id_servico %>"><label for="sv-<%= sv.id_servico %>"><%= sv.nome %> (criticidade <%= ROTULO_CRITICIDADE[sv.criticidade].toLowerCase() %>)</label></div>
+        <% } %>
+      </fieldset>
+      <% if (disponiveis.length) { %><button class="botao botao-secundario" type="submit">Vincular selecionados</button><% } %>
+    </form>
+    <% if (servicos.length) { %>
+      <ul class="lista-simples">
+      <% for (const sv of servicos) { %>
+        <li><%= sv.nome %> <form class="em-linha" method="post" action="/chamados/<%= chamado.id_chamado %>/servicos/<%= sv.id_servico %>/remover"><%- include('../partials/csrf') %><button class="botao-link" type="submit">Remover<span class="sr-only"> <%= sv.nome %></span></button></form></li>
+      <% } %>
+      </ul>
+    <% } %>
+    <% if (chamado.id_dispositivo) { %><p><a class="botao botao-secundario" href="/manutencoes/nova?id_dispositivo=<%= chamado.id_dispositivo %>&amp;id_chamado=<%= chamado.id_chamado %>">Registrar manutenção no equipamento</a></p><% } %>
+  </section>
+  <% } %>
+</div>
+
+<% if (atende && manutencoes.length) { %>
+<section aria-labelledby="t-man">
+  <h2 id="t-man">Manutenções deste chamado</h2>
+  <table>
+    <thead><tr><th scope="col">Data</th><th scope="col">Equipamento</th><th scope="col">Descrição</th><th scope="col" class="num">Custo</th><th scope="col">Situação</th></tr></thead>
+    <tbody>
+    <% for (const m of manutencoes) { %>
+      <tr><td><%= formatarData(m.data_manutencao, false) %></td><td><%= m.dispositivo %></td><td><%= m.descricao %></td><td class="num"><%= formatarDinheiro(m.custo) %></td>
+      <td><% if (m.data_conclusao) { %>Concluída<% } else { %><form class="em-linha" method="post" action="/manutencoes/<%= m.id_manutencao %>/concluir"><%- include('../partials/csrf') %><input type="hidden" name="volta" value="/chamados/<%= chamado.id_chamado %>"><button class="botao botao-pequeno" type="submit">Concluir</button></form><% } %></td></tr>
+    <% } %>
+    </tbody>
+  </table>
+</section>
+<% } %>
+<p><a href="<%= atende ? '/chamados/fila' : '/chamados' %>">Voltar</a></p>
+<%- include('../partials/foot') %>

@@ -1,0 +1,60 @@
+<%- include('partials/head') %>
+<div class="cabecalho"><div><h1>Olá, <%= usuario.nome.split(' ')[0] %> <span aria-hidden="true">👋</span></h1><p class="suave">Aqui está o resumo de hoje.</p></div></div>
+<% const conta = (lista, st) => (lista.find(x => x.status === st) || { total: 0 }).total; %>
+
+<section class="cartao destaque-acao" aria-labelledby="t-abrir">
+  <div class="texto"><h2 id="t-abrir">Precisa de ajuda da TI?</h2>
+  <p>Descreva o problema em poucas linhas. Você acompanha tudo em “Meus chamados”.</p></div>
+  <a class="botao botao-grande" href="/chamados/novo"><%- icone('mais') %> Abrir chamado</a>
+</section>
+
+<section aria-labelledby="t-meus">
+  <h2 id="t-meus">Meus chamados</h2>
+  <ul class="numeros">
+    <li><strong><%= conta(meus, 'ABERTO') %></strong> abertos</li>
+    <li><strong><%= conta(meus, 'EM_ATENDIMENTO') %></strong> em atendimento</li>
+    <li><strong><%= conta(meus, 'RESOLVIDO') %></strong> resolvidos</li>
+    <li><strong><%= conta(meus, 'FECHADO') %></strong> fechados</li>
+  </ul>
+  <% if (ultimos.length) { %>
+  <table>
+    <caption class="sr-only">Últimos chamados abertos por você</caption>
+    <thead><tr><th scope="col">Nº</th><th scope="col">Assunto</th><th scope="col">Status</th><th scope="col">Aberto em</th></tr></thead>
+    <tbody>
+    <% for (const c of ultimos) { %>
+      <tr><td><a href="/chamados/<%= c.id_chamado %>">#<%= c.id_chamado %></a></td><td><%= c.assunto %></td><td><%- selo(c.status, ROTULO_STATUS_CHAMADO[c.status]) %></td><td><%= formatarData(c.data_abertura) %></td></tr>
+    <% } %>
+    </tbody>
+  </table>
+  <% } %>
+</section>
+
+<% if (pode('chamado:atender')) { %>
+<section aria-labelledby="t-fila">
+  <h2 id="t-fila">Fila da TI</h2>
+  <ul class="numeros">
+    <li><a href="/chamados/fila?status=ABERTO"><strong><%= conta(fila, 'ABERTO') %></strong> aguardando técnico</a></li>
+    <li><a href="/chamados/fila?status=EM_ATENDIMENTO"><strong><%= conta(fila, 'EM_ATENDIMENTO') %></strong> em atendimento</a></li>
+    <li><a href="/chamados/fila?status=RESOLVIDO"><strong><%= conta(fila, 'RESOLVIDO') %></strong> resolvidos a fechar</a></li>
+  </ul>
+</section>
+<section aria-labelledby="t-man">
+  <h2 id="t-man">Manutenções em aberto</h2>
+  <% if (!manutencoesAbertas.length) { %><p class="suave">Nenhuma manutenção em aberto.</p><% } else { %>
+  <table>
+    <thead><tr><th scope="col">Dispositivo</th><th scope="col">Data</th><th scope="col">Descrição</th><th scope="col">Técnico</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+    <tbody>
+    <% for (const m of manutencoesAbertas) { %>
+      <tr><td><a href="/dispositivos/<%= m.id_dispositivo %>"><%= m.dispositivo %></a></td><td><%= formatarData(m.data_manutencao, false) %></td><td><%= m.descricao %></td><td><%= m.tecnico %></td>
+      <td><form method="post" action="/manutencoes/<%= m.id_manutencao %>/concluir"><%- include('partials/csrf') %><input type="hidden" name="volta" value="/painel"><button class="botao botao-pequeno" type="submit">Concluir</button></form></td></tr>
+    <% } %>
+    </tbody>
+  </table>
+  <% } %>
+</section>
+<% } %>
+
+<% if (pode('relatorios:ver')) { %>
+<section aria-labelledby="t-rel"><h2 id="t-rel">Gestão</h2><p><a class="botao botao-secundario" href="/relatorios">Ver relatórios do mês</a></p></section>
+<% } %>
+<%- include('partials/foot') %>

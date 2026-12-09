@@ -1,0 +1,11 @@
+<%- include('../partials/head') %>
+<div class="cabecalho"><h1>VLANs</h1><% if (pode('rede:gerenciar')) { %><a class="botao" href="/vlans/nova">Nova VLAN</a><% } %></div>
+<table>
+  <thead><tr><th scope="col">VLAN</th><th scope="col">Nome</th><th scope="col">Sub-rede</th><th scope="col">Máscara</th><th scope="col">Gateway</th><th scope="col">Finalidade</th><th scope="col" class="num">IPs em uso</th><th scope="col" class="num">Dispositivos</th></tr></thead>
+  <tbody>
+  <% for (const v of vlans) { %>
+    <tr><td><a href="/vlans/<%= v.id_vlan %>"><%= v.id_vlan %></a></td><td><%= v.nome %></td><td class="mono"><%= v.sub_rede %></td><td class="mono"><%= v.mascara %></td><td class="mono"><%= v.gateway %></td><td><%= v.finalidade %></td><td class="num"><%= v.ips_em_uso %></td><td class="num"><%= v.dispositivos %></td></tr>
+  <% } %>
+  </tbody>
+</table>
+<%- include('../partials/foot') %>

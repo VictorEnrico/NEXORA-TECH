@@ -1,0 +1,23 @@
+<%- include('../partials/head') %>
+<div class="login">
+  <%- include('../partials/loginMarca') %>
+  <section class="login-form" aria-labelledby="titulo-login">
+    <div class="login-caixa">
+      <h1 id="titulo-login">Entrar</h1>
+      <p class="suave">Use o login e a senha fornecidos pela TI.</p>
+      <% if (flash) { %><div class="aviso aviso-<%= flash.tipo %>" role="status"><%= flash.texto %></div><% } %>
+      <%- include('../partials/erroForm') %>
+      <form method="post" action="/login" novalidate>
+        <%- include('../partials/csrf') %>
+        <input type="hidden" name="volta" value="<%= valores.volta || '' %>">
+        <%- campo({ nome: 'login', rotulo: 'Login', valor: valores.login, erros, obrigatorio: true, attrs: 'autocomplete="username" autofocus' }) %>
+        <%- campo({ nome: 'senha', rotulo: 'Senha', tipo: 'password', erros, obrigatorio: true, attrs: 'autocomplete="current-password"' }) %>
+        <button class="botao botao-grande" type="submit">Entrar</button>
+      </form>
+      <p class="login-alterna">Primeiro acesso? <a href="/cadastro">Crie seu login</a></p>
+      <p class="suave pequeno">Após 5 tentativas erradas seguidas a conta fica bloqueada por 15 minutos.</p>
+      <a class="voltar" href="/">← Voltar ao site da Nexora</a>
+    </div>
+  </section>
+</div>
+<%- include('../partials/foot') %>

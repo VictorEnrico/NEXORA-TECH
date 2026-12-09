@@ -1,0 +1,18 @@
+<%- include('../partials/head') %>
+<h1><%= titulo %></h1>
+<section class="cartao">
+  <%- include('../partials/erroForm') %>
+  <form class="grade-form" method="post" action="/dispositivos<%= valores.id_dispositivo ? '/' + valores.id_dispositivo : '' %>" novalidate>
+    <%- include('../partials/csrf') %>
+    <%- campo({ nome: 'nome', rotulo: 'Nome (hostname)', valor: valores.nome, erros, obrigatorio: true, attrs: 'maxlength="60"' }) %>
+    <%- campo({ nome: 'id_tipo', rotulo: 'Tipo', valor: valores.id_tipo, erros, obrigatorio: true, opcoes: opcoes(tipos, 'id_tipo', 'nome'), vazio: 'Selecione' }) %>
+    <%- campo({ nome: 'modelo', rotulo: 'Modelo', valor: valores.modelo, erros, obrigatorio: true, attrs: 'maxlength="80"' }) %>
+    <%- campo({ nome: 'mac', rotulo: 'Endereço MAC', valor: valores.mac, erros, obrigatorio: true, ajuda: 'Ex.: 00:1A:2B:3C:4D:5E. Precisa ser único.', attrs: 'maxlength="17" autocomplete="off"' }) %>
+    <%- campo({ nome: 'andar', rotulo: 'Andar', valor: valores.andar, erros, obrigatorio: true, opcoes: andares, vazio: 'Selecione' }) %>
+    <%- campo({ nome: 'sala', rotulo: 'Sala', valor: valores.sala, erros, attrs: 'maxlength="30"' }) %>
+    <%- campo({ nome: 'id_departamento', rotulo: 'Departamento', valor: valores.id_departamento, erros, obrigatorio: true, opcoes: opcoes(departamentos, 'id_departamento', 'nome'), vazio: 'Selecione' }) %>
+    <%- campo({ nome: 'id_vlan', rotulo: 'VLAN', valor: valores.id_vlan, erros, obrigatorio: true, opcoes: opcoes(vlans, 'id_vlan', v => v.id_vlan + ' — ' + v.nome), vazio: 'Selecione' }) %>
+    <div class="acoes largura-total"><button class="botao" type="submit">Salvar</button><a href="<%= valores.id_dispositivo ? '/dispositivos/' + valores.id_dispositivo : '/dispositivos' %>">Cancelar</a></div>
+  </form>
+</section>
+<%- include('../partials/foot') %>

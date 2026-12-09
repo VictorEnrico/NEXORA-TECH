@@ -1,0 +1,6 @@
+<% if (erro) { %>
+  <div class="aviso aviso-erro" role="alert">
+    <p><strong><%= erro %></strong></p>
+    <% if (Object.keys(erros || {}).length) { %><ul><% for (const [c, m] of Object.entries(erros)) { %><li><a href="#f-<%= c %>"><%= m %></a></li><% } %></ul><% } %>
+  </div>
+<% } %>
