@@ -37,7 +37,7 @@ export class MysqlDatabase extends MysqlExecutor {
     super(pool);
   }
 
-  static create(cfg: { host: string; port: number; user: string; password: string; database: string }): MysqlDatabase {
+  static create(cfg: { host: string; port: number; user: string; password: string; database: string; ssl?: mysql.SslOptions }): MysqlDatabase {
     const pool = mysql.createPool({
       ...cfg,
       connectionLimit: 20, // RNF03: 100 usuários simultâneos com folga

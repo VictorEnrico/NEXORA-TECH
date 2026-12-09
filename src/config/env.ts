@@ -26,6 +26,13 @@ export const env = {
     user: process.env.DB_USER ?? "",
     password: process.env.DB_PASSWORD ?? "",
     name: process.env.DB_NAME ?? "nexora_ti",
+    /**
+     * TLS na conexão com o MySQL. O MySQL 8 usa caching_sha2_password, que exige TLS (ou a chave RSA)
+     * no primeiro login. off = sem TLS | verify = TLS validando o certificado (use em produção, com DB_SSL_CA)
+     * | sem-verificar = TLS sem validar o certificado (só para o MySQL descartável do CI).
+     */
+    ssl: (process.env.DB_SSL ?? "off") as "off" | "verify" | "sem-verificar",
+    sslCa: process.env.DB_SSL_CA ?? "",
   },
 };
 
