@@ -1,16 +1,33 @@
 <%- include('../partials/head') %>
-<section class="cartao cartao-login" aria-labelledby="titulo-login">
-  <h1 id="titulo-login">Entrar no Nexora TI</h1>
-  <p class="suave">Inventário de TI e help desk da Nexora Technologies.</p>
-  <%- include('../partials/erroForm') %>
-  <form method="post" action="/login" novalidate>
-    <%- include('../partials/csrf') %>
-    <input type="hidden" name="volta" value="<%= valores.volta || '' %>">
-    <%- campo({ nome: 'login', rotulo: 'Login', valor: valores.login, erros, obrigatorio: true, attrs: 'autocomplete="username" autofocus' }) %>
-    <%- campo({ nome: 'senha', rotulo: 'Senha', tipo: 'password', erros, obrigatorio: true, attrs: 'autocomplete="current-password"' }) %>
-    <button class="botao" type="submit">Entrar</button>
-  </form>
-  <p class="suave pequeno">Após 5 tentativas erradas seguidas a conta fica bloqueada por 15 minutos.</p>
-</section>
-<p class="centro"><a href="/">Voltar ao site da Nexora</a></p>
+<div class="login">
+  <section class="login-marca" aria-labelledby="titulo-marca">
+    <a class="marca" href="/"><span class="marca-simbolo" aria-hidden="true">N</span><span>Nexora <strong>TI</strong></span></a>
+    <div>
+      <h1 id="titulo-marca">Seu help desk e inventário em um só lugar.</h1>
+      <p>Abra chamados, acompanhe o atendimento e mantenha a infraestrutura dos quatro andares sob controle.</p>
+      <ul class="login-lista">
+        <li><%- icone('raio') %> Chamado aberto em menos de 2 minutos</li>
+        <li><%- icone('rede') %> Dispositivos, VLANs e IPs sempre atualizados</li>
+        <li><%- icone('escudo') %> Acesso por perfil, só pela rede interna</li>
+      </ul>
+    </div>
+    <small>Nexora Technologies · uso interno</small>
+  </section>
+  <section class="login-form" aria-labelledby="titulo-login">
+    <div class="login-caixa">
+      <h2 id="titulo-login">Entrar</h2>
+      <p class="suave">Use o login e a senha fornecidos pela TI.</p>
+      <%- include('../partials/erroForm') %>
+      <form method="post" action="/login" novalidate>
+        <%- include('../partials/csrf') %>
+        <input type="hidden" name="volta" value="<%= valores.volta || '' %>">
+        <%- campo({ nome: 'login', rotulo: 'Login', valor: valores.login, erros, obrigatorio: true, attrs: 'autocomplete="username" autofocus' }) %>
+        <%- campo({ nome: 'senha', rotulo: 'Senha', tipo: 'password', erros, obrigatorio: true, attrs: 'autocomplete="current-password"' }) %>
+        <button class="botao botao-grande" type="submit">Entrar</button>
+      </form>
+      <p class="suave pequeno">Após 5 tentativas erradas seguidas a conta fica bloqueada por 15 minutos.</p>
+      <a class="voltar" href="/">← Voltar ao site da Nexora</a>
+    </div>
+  </section>
+</div>
 <%- include('../partials/foot') %>

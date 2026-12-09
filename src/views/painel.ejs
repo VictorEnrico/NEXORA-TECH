@@ -1,11 +1,11 @@
 <%- include('partials/head') %>
-<h1>Olá, <%= usuario.nome.split(' ')[0] %></h1>
+<div class="cabecalho"><div><h1>Olá, <%= usuario.nome.split(' ')[0] %> <span aria-hidden="true">👋</span></h1><p class="suave">Aqui está o resumo de hoje.</p></div></div>
 <% const conta = (lista, st) => (lista.find(x => x.status === st) || { total: 0 }).total; %>
 
 <section class="cartao destaque-acao" aria-labelledby="t-abrir">
-  <h2 id="t-abrir">Precisa de ajuda da TI?</h2>
-  <p>Descreva o problema em poucas linhas. Você acompanha tudo em “Meus chamados”.</p>
-  <a class="botao botao-grande" href="/chamados/novo">Abrir chamado</a>
+  <div class="texto"><h2 id="t-abrir">Precisa de ajuda da TI?</h2>
+  <p>Descreva o problema em poucas linhas. Você acompanha tudo em “Meus chamados”.</p></div>
+  <a class="botao botao-grande" href="/chamados/novo"><%- icone('mais') %> Abrir chamado</a>
 </section>
 
 <section aria-labelledby="t-meus">

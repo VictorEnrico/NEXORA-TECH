@@ -7,6 +7,7 @@ import { ROTULO_PERFIL } from "../models/Perfil";
 import { ROTULO_AMBIENTE } from "../models/Servidor";
 import { ROTULO_CRITICIDADE } from "../models/ServicoTI";
 import { formatarData } from "./datas";
+import { icone } from "./icones";
 
 export function esc(v: unknown): string {
   return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -67,6 +68,8 @@ export function selo(classe: string, texto: string): string {
 
 export const viewHelpers = {
   esc,
+  icone,
+  iniciais: (nome: string) => nome.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase(),
   campo,
   opcoes,
   selo,

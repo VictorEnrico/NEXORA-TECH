@@ -3,37 +3,83 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4f46e5">
   <title><%= titulo %> | Nexora TI</title>
+  <script src="/js/tema.js"></script>
   <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/app.js" defer></script>
 </head>
+<% if (usuario) {
+  const grupos = [
+    { titulo: 'Geral', itens: [
+      { href: '/painel', texto: 'Painel', icone: 'painel', exato: true },
+      { href: '/chamados', texto: 'Meus chamados', icone: 'chamado', exato: true },
+      { href: '/chamados/novo', texto: 'Abrir chamado', icone: 'mais', exato: true },
+    ] },
+    { titulo: 'Atendimento', itens: [
+      { href: '/chamados/fila', texto: 'Fila de chamados', icone: 'fila', perm: 'chamado:atender', exato: true },
+    ] },
+    { titulo: 'Infraestrutura', itens: [
+      { href: '/dispositivos', texto: 'Inventário', icone: 'inventario', perm: 'inventario:ver' },
+      { href: '/servidores', texto: 'Servidores', icone: 'servidor', perm: 'inventario:ver' },
+      { href: '/vlans', texto: 'VLANs e IPs', icone: 'rede', perm: 'rede:ver' },
+      { href: '/servicos', texto: 'Serviços de TI', icone: 'servicos', perm: 'servicos:ver' },
+    ] },
+    { titulo: 'Administração', itens: [
+      { href: '/departamentos', texto: 'Departamentos', icone: 'departamento', perm: 'pessoas:gerenciar' },
+      { href: '/funcionarios', texto: 'Funcionários', icone: 'pessoas', perm: 'pessoas:gerenciar' },
+      { href: '/usuarios', texto: 'Usuários', icone: 'usuario', perm: 'usuarios:gerenciar' },
+    ] },
+    { titulo: 'Gestão', itens: [
+      { href: '/relatorios', texto: 'Relatórios', icone: 'relatorio', perm: 'relatorios:ver' },
+    ] },
+  ];
+  const ativo = (i) => i.exato ? caminho === i.href : (caminho === i.href || caminho.startsWith(i.href + '/'));
+%>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-<header class="topo">
-  <a class="marca" href="<%= usuario ? '/painel' : '/' %>"><span class="marca-simbolo" aria-hidden="true">N</span> Nexora <strong>TI</strong></a>
-  <% if (usuario) { %>
-  <nav aria-label="Menu principal">
-    <ul class="menu">
-      <li><a href="/painel" <%- caminho === '/painel' ? 'aria-current="page"' : '' %>>Painel</a></li>
-      <li><a href="/chamados" <%- caminho === '/chamados' ? 'aria-current="page"' : '' %>>Meus chamados</a></li>
-      <% if (pode('chamado:atender')) { %><li><a href="/chamados/fila" <%- caminho === '/chamados/fila' ? 'aria-current="page"' : '' %>>Fila</a></li><% } %>
-      <% if (pode('inventario:ver')) { %><li><a href="/dispositivos" <%- caminho.startsWith('/dispositivos') ? 'aria-current="page"' : '' %>>Inventário</a></li>
-      <li><a href="/servidores" <%- caminho.startsWith('/servidores') ? 'aria-current="page"' : '' %>>Servidores</a></li><% } %>
-      <% if (pode('rede:ver')) { %><li><a href="/vlans" <%- caminho.startsWith('/vlans') ? 'aria-current="page"' : '' %>>VLANs</a></li><% } %>
-      <% if (pode('servicos:ver')) { %><li><a href="/servicos" <%- caminho.startsWith('/servicos') ? 'aria-current="page"' : '' %>>Serviços</a></li><% } %>
-      <% if (pode('pessoas:gerenciar')) { %><li><a href="/departamentos" <%- caminho.startsWith('/departamentos') ? 'aria-current="page"' : '' %>>Departamentos</a></li>
-      <li><a href="/funcionarios" <%- caminho.startsWith('/funcionarios') ? 'aria-current="page"' : '' %>>Funcionários</a></li><% } %>
-      <% if (pode('usuarios:gerenciar')) { %><li><a href="/usuarios" <%- caminho.startsWith('/usuarios') ? 'aria-current="page"' : '' %>>Usuários</a></li><% } %>
-      <% if (pode('relatorios:ver')) { %><li><a href="/relatorios" <%- caminho.startsWith('/relatorios') ? 'aria-current="page"' : '' %>>Relatórios</a></li><% } %>
-    </ul>
-  </nav>
-  <div class="conta">
-    <span><%= usuario.nome %> · <%= ROTULO_PERFIL[usuario.perfil] %></span>
-    <a href="/conta/senha">Alterar senha</a>
-    <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="botao-link" type="submit">Sair</button></form>
-  </div>
-  <% } %>
-</header>
+<div class="app">
+  <aside class="lateral" id="menuLateral" aria-label="Navegação">
+    <div class="lateral-topo">
+      <a class="marca" href="/painel"><span class="marca-simbolo" aria-hidden="true">N</span><span>Nexora <strong>TI</strong></span></a>
+      <button class="botao-icone so-mobile" id="fecharMenu" type="button"><%- icone('fechar') %><span class="sr-only">Fechar menu</span></button>
+    </div>
+    <nav aria-label="Menu principal">
+      <% for (const g of grupos) { const itens = g.itens.filter(i => !i.perm || pode(i.perm)); if (!itens.length) continue; %>
+      <div class="menu-grupo">
+        <h2><%= g.titulo %></h2>
+        <ul class="menu">
+          <% for (const i of itens) { %>
+          <li><a href="<%= i.href %>" <%- ativo(i) ? 'aria-current="page"' : '' %>><%- icone(i.icone) %><span><%= i.texto %></span></a></li>
+          <% } %>
+        </ul>
+      </div>
+      <% } %>
+    </nav>
+    <div class="lateral-rodape">Nexora Technologies · uso interno</div>
+  </aside>
+  <div class="fundo-menu" aria-hidden="true"></div>
+
+  <div class="principal">
+    <header class="barra-topo">
+      <button class="botao-icone so-mobile" id="abrirMenu" type="button" aria-controls="menuLateral" aria-expanded="false"><%- icone('menu') %><span>Menu</span></button>
+      <span class="espaco"></span>
+      <button class="botao-icone" id="botaoTema" type="button" hidden><%- icone('tema') %><span class="rotulo-tema sr-only">Tema</span></button>
+      <div class="usuario-chip">
+        <span class="avatar" aria-hidden="true"><%= iniciais(usuario.nome) %></span>
+        <span class="usuario-info"><strong><%= usuario.nome %></strong><span><%= ROTULO_PERFIL[usuario.perfil] %></span></span>
+      </div>
+      <div class="usuario-acoes">
+        <a class="botao-icone" href="/conta/senha" aria-label="Alterar senha"><%- icone('escudo') %><span class="texto-longo">Senha</span></a>
+        <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="botao-icone" type="submit" aria-label="Sair"><%- icone('sair') %><span class="texto-longo">Sair</span></button></form>
+      </div>
+    </header>
+    <main id="conteudo" tabindex="-1">
+<% } else { %>
+<body class="publico">
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <main id="conteudo" tabindex="-1">
+<% } %>
 <% if (flash) { %>
   <div class="aviso aviso-<%= flash.tipo %>" role="<%= flash.tipo === 'erro' ? 'alert' : 'status' %>"><%= flash.texto %></div>
 <% } %>
