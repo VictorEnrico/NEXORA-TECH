@@ -1,0 +1,15 @@
+<%- include('../partials/head') %>
+<div class="cabecalho"><h1>Usuários do sistema</h1><a class="botao" href="/usuarios/novo">Novo usuário</a></div>
+<table>
+  <thead><tr><th scope="col">Login</th><th scope="col">Funcionário</th><th scope="col">Departamento</th><th scope="col">Perfil</th><th scope="col">Situação</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+  <tbody>
+  <% for (const u of usuarios) { %>
+    <tr>
+      <td><%= u.login %></td><td><%= u.nome %></td><td><%= u.departamento %></td><td><%= ROTULO_PERFIL[u.perfil] %></td>
+      <td><%- u.ativo ? selo('ativo', 'Ativo') : selo('inativo', 'Desativado') %><% if (u.bloqueado_ate) { %> <span class="pequeno suave">bloqueio até <%= formatarData(u.bloqueado_ate) %></span><% } %></td>
+      <td><a href="/usuarios/<%= u.id_usuario %>/editar">Editar<span class="sr-only"> <%= u.login %></span></a></td>
+    </tr>
+  <% } %>
+  </tbody>
+</table>
+<%- include('../partials/foot') %>

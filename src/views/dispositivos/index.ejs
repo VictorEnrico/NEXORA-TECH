@@ -1,0 +1,32 @@
+<%- include('../partials/head') %>
+<div class="cabecalho"><h1>Inventário de dispositivos</h1><% if (pode('inventario:gerenciar')) { %><a class="botao" href="/dispositivos/novo">Novo dispositivo</a><% } %></div>
+<form class="filtros" method="get" action="/dispositivos" role="search" aria-label="Filtrar dispositivos">
+  <%- campo({ nome: 'busca', rotulo: 'Nome, MAC ou modelo', valor: filtro.busca }) %>
+  <%- campo({ nome: 'id_tipo', rotulo: 'Tipo', valor: filtro.id_tipo, opcoes: opcoes(tipos, 'id_tipo', 'nome'), vazio: 'Todos' }) %>
+  <%- campo({ nome: 'andar', rotulo: 'Andar', valor: filtro.andar, opcoes: andares, vazio: 'Todos' }) %>
+  <%- campo({ nome: 'id_departamento', rotulo: 'Departamento', valor: filtro.id_departamento, opcoes: opcoes(departamentos, 'id_departamento', 'nome'), vazio: 'Todos' }) %>
+  <%- campo({ nome: 'id_vlan', rotulo: 'VLAN', valor: filtro.id_vlan, opcoes: opcoes(vlans, 'id_vlan', v => v.id_vlan + ' — ' + v.nome), vazio: 'Todas' }) %>
+  <%- campo({ nome: 'status', rotulo: 'Status', valor: filtro.status, opcoes: Object.entries(ROTULO_STATUS_DISPOSITIVO).map(([valor, texto]) => ({ valor, texto })), vazio: 'Todos' }) %>
+  <div class="acoes"><button class="botao botao-secundario" type="submit">Filtrar</button><a href="/dispositivos">Limpar</a></div>
+</form>
+<p role="status"><%= total %> dispositivo(s) encontrado(s).</p>
+<table>
+  <thead><tr><th scope="col">Nome</th><th scope="col">Tipo</th><th scope="col">Modelo</th><th scope="col">MAC</th><th scope="col">IP</th><th scope="col">Local</th><th scope="col">Departamento</th><th scope="col">VLAN</th><th scope="col">Status</th></tr></thead>
+  <tbody>
+  <% for (const d of itens) { %>
+    <tr>
+      <td><a href="/dispositivos/<%= d.id_dispositivo %>"><%= d.nome %></a></td><td><%= d.tipo %></td><td><%= d.modelo %></td><td class="mono"><%= d.mac %></td><td class="mono"><%= d.ips || '—' %></td>
+      <td><%= d.andar %>º andar<%= d.sala ? ', ' + d.sala : '' %></td><td><%= d.departamento %></td><td><%= d.id_vlan %></td><td><%- selo(d.status, ROTULO_STATUS_DISPOSITIVO[d.status]) %></td>
+    </tr>
+  <% } %>
+  <% if (!itens.length) { %><tr><td colspan="9">Nenhum dispositivo com esses filtros.</td></tr><% } %>
+  </tbody>
+</table>
+<% const paginas = Math.ceil(total / 50); if (paginas > 1) { const qs = (p) => new URLSearchParams({ ...Object.fromEntries(Object.entries(filtro).filter(([, v]) => v !== undefined)), pagina: p }).toString(); %>
+<nav class="paginacao" aria-label="Paginação">
+  <% if (pagina > 1) { %><a href="/dispositivos?<%= qs(pagina - 1) %>">Anterior</a><% } %>
+  <span>Página <%= pagina %> de <%= paginas %></span>
+  <% if (pagina < paginas) { %><a href="/dispositivos?<%= qs(pagina + 1) %>">Próxima</a><% } %>
+</nav>
+<% } %>
+<%- include('../partials/foot') %>

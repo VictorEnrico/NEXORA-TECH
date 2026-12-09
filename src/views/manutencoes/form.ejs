@@ -1,0 +1,21 @@
+<%- include('../partials/head') %>
+<h1>Registrar manutenção</h1>
+<section class="cartao estreito">
+  <%- include('../partials/erroForm') %>
+  <form method="post" action="/manutencoes" novalidate>
+    <%- include('../partials/csrf') %>
+    <% if (dispositivo) { %>
+      <input type="hidden" name="id_dispositivo" value="<%= dispositivo.id_dispositivo %>">
+      <p><strong>Dispositivo:</strong> <%= dispositivo.nome %> (<%= dispositivo.tipo %>, <%= dispositivo.andar %>º andar)</p>
+    <% } else { %>
+      <%- campo({ nome: 'id_dispositivo', rotulo: 'Dispositivo', valor: valores.id_dispositivo, erros, obrigatorio: true, opcoes: opcoes(dispositivos, 'id_dispositivo', 'nome'), vazio: 'Selecione' }) %>
+    <% } %>
+    <% if (valores.id_chamado) { %><input type="hidden" name="id_chamado" value="<%= valores.id_chamado %>"><p><strong>Chamado:</strong> #<%= valores.id_chamado %></p><% } %>
+    <%- campo({ nome: 'data_manutencao', rotulo: 'Data', tipo: 'date', valor: valores.data_manutencao, erros, obrigatorio: true }) %>
+    <%- campo({ nome: 'descricao', rotulo: 'Descrição do serviço', tipo: 'textarea', valor: valores.descricao, erros, obrigatorio: true, attrs: 'maxlength="5000"' }) %>
+    <%- campo({ nome: 'custo', rotulo: 'Custo (R$)', valor: valores.custo, erros, obrigatorio: true, ajuda: 'Ex.: 150,00. Use 0 se não houve custo.', attrs: 'inputmode="decimal"' }) %>
+    <p class="suave pequeno">Ao registrar, o dispositivo passa para “em manutenção” até a manutenção ser concluída.</p>
+    <div class="acoes"><button class="botao" type="submit">Registrar</button><a href="<%= valores.id_chamado ? '/chamados/' + valores.id_chamado : (dispositivo ? '/dispositivos/' + dispositivo.id_dispositivo : '/dispositivos') %>">Cancelar</a></div>
+  </form>
+</section>
+<%- include('../partials/foot') %>

@@ -1,0 +1,13 @@
+<%- include('../partials/head') %>
+<h1>Alterar senha</h1>
+<section class="cartao estreito">
+  <%- include('../partials/erroForm') %>
+  <form method="post" action="/conta/senha" novalidate>
+    <%- include('../partials/csrf') %>
+    <%- campo({ nome: 'senha_atual', rotulo: 'Senha atual', tipo: 'password', erros, obrigatorio: true, attrs: 'autocomplete="current-password"' }) %>
+    <%- campo({ nome: 'nova_senha', rotulo: 'Nova senha', tipo: 'password', erros, obrigatorio: true, ajuda: 'De 8 a 72 caracteres, com letras e números.', attrs: 'autocomplete="new-password"' }) %>
+    <%- campo({ nome: 'confirmacao', rotulo: 'Confirme a nova senha', tipo: 'password', erros, obrigatorio: true, attrs: 'autocomplete="new-password"' }) %>
+    <div class="acoes"><button class="botao" type="submit">Salvar nova senha</button><a href="/painel">Cancelar</a></div>
+  </form>
+</section>
+<%- include('../partials/foot') %>

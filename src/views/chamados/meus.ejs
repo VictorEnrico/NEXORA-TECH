@@ -1,0 +1,16 @@
+<%- include('../partials/head') %>
+<div class="cabecalho"><h1>Meus chamados</h1><a class="botao" href="/chamados/novo">Abrir chamado</a></div>
+<table>
+  <thead><tr><th scope="col">Nº</th><th scope="col">Assunto</th><th scope="col">Status</th><th scope="col">Prioridade</th><th scope="col">Técnico</th><th scope="col">Aberto em</th><th scope="col">Fechado em</th></tr></thead>
+  <tbody>
+  <% for (const c of chamados) { %>
+    <tr>
+      <td><a href="/chamados/<%= c.id_chamado %>">#<%= c.id_chamado %></a></td><td><%= c.assunto %></td>
+      <td><%- selo(c.status, ROTULO_STATUS_CHAMADO[c.status]) %></td><td><%= c.prioridade ? ROTULO_PRIORIDADE[c.prioridade] : 'A definir' %></td>
+      <td><%= c.tecnico || '—' %></td><td><%= formatarData(c.data_abertura) %></td><td><%= formatarData(c.data_fechamento) %></td>
+    </tr>
+  <% } %>
+  <% if (!chamados.length) { %><tr><td colspan="7">Você ainda não abriu chamados.</td></tr><% } %>
+  </tbody>
+</table>
+<%- include('../partials/foot') %>

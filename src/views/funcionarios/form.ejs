@@ -1,0 +1,15 @@
+<%- include('../partials/head') %>
+<h1><%= titulo %></h1>
+<section class="cartao estreito">
+  <%- include('../partials/erroForm') %>
+  <form method="post" action="/funcionarios<%= valores.id_funcionario ? '/' + valores.id_funcionario : '' %>" novalidate>
+    <%- include('../partials/csrf') %>
+    <%- campo({ nome: 'nome', rotulo: 'Nome completo', valor: valores.nome, erros, obrigatorio: true, attrs: 'maxlength="120" autocomplete="off"' }) %>
+    <%- campo({ nome: 'cpf', rotulo: 'CPF', valor: valores.cpf, erros, obrigatorio: true, ajuda: 'Só números ou no formato 000.000.000-00. Precisa ser único.', attrs: 'inputmode="numeric" maxlength="14"' }) %>
+    <%- campo({ nome: 'email', rotulo: 'E-mail', tipo: 'email', valor: valores.email, erros, obrigatorio: true, ajuda: 'Precisa ser único.', attrs: 'maxlength="120"' }) %>
+    <%- campo({ nome: 'cargo', rotulo: 'Cargo', valor: valores.cargo, erros, attrs: 'maxlength="80"' }) %>
+    <%- campo({ nome: 'id_departamento', rotulo: 'Departamento', valor: valores.id_departamento, erros, obrigatorio: true, opcoes: opcoes(departamentos, 'id_departamento', d => d.nome + ' (' + d.andar + 'º andar)'), vazio: 'Selecione' }) %>
+    <div class="acoes"><button class="botao" type="submit">Salvar</button><a href="/funcionarios">Cancelar</a></div>
+  </form>
+</section>
+<%- include('../partials/foot') %>

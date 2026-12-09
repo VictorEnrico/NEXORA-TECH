@@ -1,0 +1,23 @@
+<%- include('../partials/head') %>
+<h1>Fila de chamados</h1>
+<form class="filtros" method="get" action="/chamados/fila" role="search" aria-label="Filtrar a fila">
+  <%- campo({ nome: 'status', rotulo: 'Status', valor: q.status, opcoes: statusLista, vazio: 'Todos menos fechados' }) %>
+  <%- campo({ nome: 'prioridade', rotulo: 'Prioridade', valor: q.prioridade, opcoes: prioridades, vazio: 'Todas' }) %>
+  <div class="campo campo-check"><input type="checkbox" id="f-meus" name="meus" value="1" <%= q.meus === '1' ? 'checked' : '' %>><label for="f-meus">Só os meus</label></div>
+  <div class="campo campo-check"><input type="checkbox" id="f-sem" name="sem_tecnico" value="1" <%= q.sem_tecnico === '1' ? 'checked' : '' %>><label for="f-sem">Sem técnico</label></div>
+  <div class="acoes"><button class="botao botao-secundario" type="submit">Filtrar</button><a href="/chamados/fila">Limpar</a></div>
+</form>
+<table>
+  <thead><tr><th scope="col">Nº</th><th scope="col">Assunto</th><th scope="col">Solicitante</th><th scope="col">Prioridade</th><th scope="col">Status</th><th scope="col">Técnico</th><th scope="col">Aberto em</th></tr></thead>
+  <tbody>
+  <% for (const c of chamados) { %>
+    <tr>
+      <td><a href="/chamados/<%= c.id_chamado %>">#<%= c.id_chamado %></a></td><td><%= c.assunto %></td><td><%= c.solicitante %><br><span class="pequeno suave"><%= c.departamento %></span></td>
+      <td><%- c.prioridade ? selo(c.prioridade, ROTULO_PRIORIDADE[c.prioridade]) : 'A definir' %></td><td><%- selo(c.status, ROTULO_STATUS_CHAMADO[c.status]) %></td>
+      <td><%= c.tecnico || '—' %></td><td><%= formatarData(c.data_abertura) %></td>
+    </tr>
+  <% } %>
+  <% if (!chamados.length) { %><tr><td colspan="7">Nenhum chamado nessa fila.</td></tr><% } %>
+  </tbody>
+</table>
+<%- include('../partials/foot') %>

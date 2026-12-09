@@ -1,0 +1,17 @@
+<%- include('../partials/head') %>
+<h1><%= titulo %></h1>
+<section class="cartao estreito">
+  <%- include('../partials/erroForm') %>
+  <form method="post" action="/servicos<%= valores.id_servico ? '/' + valores.id_servico : '' %>" novalidate>
+    <%- include('../partials/csrf') %>
+    <%- campo({ nome: 'nome', rotulo: 'Nome', valor: valores.nome, erros, obrigatorio: true, attrs: 'maxlength="80"' }) %>
+    <%- campo({ nome: 'descricao', rotulo: 'Descrição', tipo: 'textarea', valor: valores.descricao, erros, attrs: 'maxlength="255"' }) %>
+    <%- campo({ nome: 'id_departamento', rotulo: 'Departamento responsável', valor: valores.id_departamento, erros, obrigatorio: true, opcoes: opcoes(departamentos, 'id_departamento', 'nome'), vazio: 'Selecione' }) %>
+    <%- campo({ nome: 'criticidade', rotulo: 'Criticidade', valor: valores.criticidade, erros, obrigatorio: true, opcoes: criticidades, vazio: 'Selecione', ajuda: 'Impacto do serviço parado para a empresa.' }) %>
+    <% if (valores.id_servico) { %>
+      <div class="campo campo-check"><input type="checkbox" id="f-ativo" name="ativo" value="1" <%= Number(valores.ativo) === 1 || valores.ativo === '1' ? 'checked' : '' %>><label for="f-ativo">Serviço ativo</label></div>
+    <% } %>
+    <div class="acoes"><button class="botao" type="submit">Salvar</button><a href="/servicos">Cancelar</a></div>
+  </form>
+</section>
+<%- include('../partials/foot') %>

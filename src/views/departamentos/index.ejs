@@ -1,0 +1,11 @@
+<%- include('../partials/head') %>
+<div class="cabecalho"><h1>Departamentos</h1><a class="botao" href="/departamentos/novo">Novo departamento</a></div>
+<table>
+  <thead><tr><th scope="col">Nome</th><th scope="col">Andar</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+  <tbody>
+  <% for (const d of departamentos) { %>
+    <tr><td><%= d.nome %></td><td><%= ANDARES[d.andar] %></td><td><a href="/departamentos/<%= d.id_departamento %>/editar">Editar<span class="sr-only"> <%= d.nome %></span></a></td></tr>
+  <% } %>
+  </tbody>
+</table>
+<%- include('../partials/foot') %>

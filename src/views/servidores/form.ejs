@@ -1,0 +1,14 @@
+<%- include('../partials/head') %>
+<h1><%= titulo %></h1>
+<section class="cartao estreito">
+  <%- include('../partials/erroForm') %>
+  <form method="post" action="/servidores<%= valores.id_servidor ? '/' + valores.id_servidor : '' %>" novalidate>
+    <%- include('../partials/csrf') %>
+    <%- campo({ nome: 'id_dispositivo', rotulo: 'Dispositivo', valor: valores.id_dispositivo, erros, obrigatorio: true, opcoes: opcoes(dispositivos, 'id_dispositivo', d => d.nome + (d.tipo ? ' (' + d.tipo + ')' : '')), vazio: 'Selecione', ajuda: 'Só aparecem dispositivos ainda sem servidor.' }) %>
+    <%- campo({ nome: 'sistema_operacional', rotulo: 'Sistema operacional', valor: valores.sistema_operacional, erros, obrigatorio: true, attrs: 'maxlength="60"' }) %>
+    <%- campo({ nome: 'servico', rotulo: 'Serviço hospedado', valor: valores.servico, erros, obrigatorio: true, attrs: 'maxlength="120"' }) %>
+    <%- campo({ nome: 'ambiente', rotulo: 'Ambiente', valor: valores.ambiente, erros, obrigatorio: true, opcoes: ambientes, vazio: 'Selecione' }) %>
+    <div class="acoes"><button class="botao" type="submit">Salvar</button><a href="/servidores">Cancelar</a></div>
+  </form>
+</section>
+<%- include('../partials/foot') %>

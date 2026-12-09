@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %> | Nexora TI</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<header class="topo">
+  <a class="marca" href="<%= usuario ? '/painel' : '/' %>"><span class="marca-simbolo" aria-hidden="true">N</span> Nexora <strong>TI</strong></a>
+  <% if (usuario) { %>
+  <nav aria-label="Menu principal">
+    <ul class="menu">
+      <li><a href="/painel" <%- caminho === '/painel' ? 'aria-current="page"' : '' %>>Painel</a></li>
+      <li><a href="/chamados" <%- caminho === '/chamados' ? 'aria-current="page"' : '' %>>Meus chamados</a></li>
+      <% if (pode('chamado:atender')) { %><li><a href="/chamados/fila" <%- caminho === '/chamados/fila' ? 'aria-current="page"' : '' %>>Fila</a></li><% } %>
+      <% if (pode('inventario:ver')) { %><li><a href="/dispositivos" <%- caminho.startsWith('/dispositivos') ? 'aria-current="page"' : '' %>>Inventário</a></li>
+      <li><a href="/servidores" <%- caminho.startsWith('/servidores') ? 'aria-current="page"' : '' %>>Servidores</a></li><% } %>
+      <% if (pode('rede:ver')) { %><li><a href="/vlans" <%- caminho.startsWith('/vlans') ? 'aria-current="page"' : '' %>>VLANs</a></li><% } %>
+      <% if (pode('servicos:ver')) { %><li><a href="/servicos" <%- caminho.startsWith('/servicos') ? 'aria-current="page"' : '' %>>Serviços</a></li><% } %>
+      <% if (pode('pessoas:gerenciar')) { %><li><a href="/departamentos" <%- caminho.startsWith('/departamentos') ? 'aria-current="page"' : '' %>>Departamentos</a></li>
+      <li><a href="/funcionarios" <%- caminho.startsWith('/funcionarios') ? 'aria-current="page"' : '' %>>Funcionários</a></li><% } %>
+      <% if (pode('usuarios:gerenciar')) { %><li><a href="/usuarios" <%- caminho.startsWith('/usuarios') ? 'aria-current="page"' : '' %>>Usuários</a></li><% } %>
+      <% if (pode('relatorios:ver')) { %><li><a href="/relatorios" <%- caminho.startsWith('/relatorios') ? 'aria-current="page"' : '' %>>Relatórios</a></li><% } %>
+    </ul>
+  </nav>
+  <div class="conta">
+    <span><%= usuario.nome %> · <%= ROTULO_PERFIL[usuario.perfil] %></span>
+    <a href="/conta/senha">Alterar senha</a>
+    <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="botao-link" type="submit">Sair</button></form>
+  </div>
+  <% } %>
+</header>
+<main id="conteudo" tabindex="-1">
+<% if (flash) { %>
+  <div class="aviso aviso-<%= flash.tipo %>" role="<%= flash.tipo === 'erro' ? 'alert' : 'status' %>"><%= flash.texto %></div>
+<% } %>

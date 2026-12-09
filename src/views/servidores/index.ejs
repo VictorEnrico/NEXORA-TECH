@@ -1,0 +1,16 @@
+<%- include('../partials/head') %>
+<div class="cabecalho"><h1>Servidores</h1><% if (pode('inventario:gerenciar')) { %><a class="botao" href="/servidores/novo">Novo servidor</a><% } %></div>
+<table>
+  <thead><tr><th scope="col">Dispositivo</th><th scope="col">IP</th><th scope="col">Sistema operacional</th><th scope="col">Serviço</th><th scope="col">Ambiente</th><th scope="col">Status</th><% if (pode('inventario:gerenciar')) { %><th scope="col"><span class="sr-only">Ações</span></th><% } %></tr></thead>
+  <tbody>
+  <% for (const s of servidores) { %>
+    <tr>
+      <td><a href="/dispositivos/<%= s.id_dispositivo %>"><%= s.dispositivo %></a></td><td class="mono"><%= s.ip || '—' %></td><td><%= s.sistema_operacional %></td><td><%= s.servico %></td><td><%= ROTULO_AMBIENTE[s.ambiente] %></td>
+      <td><%- selo(s.status, ROTULO_STATUS_DISPOSITIVO[s.status]) %></td>
+      <% if (pode('inventario:gerenciar')) { %><td><a href="/servidores/<%= s.id_servidor %>/editar">Editar<span class="sr-only"> <%= s.dispositivo %></span></a></td><% } %>
+    </tr>
+  <% } %>
+  <% if (!servidores.length) { %><tr><td colspan="7">Nenhum servidor cadastrado.</td></tr><% } %>
+  </tbody>
+</table>
+<%- include('../partials/foot') %>
