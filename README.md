@@ -69,7 +69,7 @@ o que permite os testes de integração com os status do plano (201, 403, 409...
 | Requisito | Onde |
 |---|---|
 | RF01 login | `AuthService.login`, `/login` |
-| RF02 usuários e perfis | `UsuarioService`, `/usuarios` |
+| RF02 usuários e perfis | `UsuarioService`, `/usuarios`; primeiro acesso do funcionário (sempre perfil FUNCIONARIO) em `/cadastro` |
 | RF03 redefinir a própria senha | `AuthService.alterarSenha`, `/conta/senha` |
 | RF04 departamentos | `PessoasService`, `/departamentos` |
 | RF05 funcionários (CPF/e-mail únicos) | `models/Cpf.ts`, `PessoasService`, UNIQUE no banco |

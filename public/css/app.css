@@ -157,7 +157,7 @@ main:focus { outline: none; }
 .login-marca .marca { color: #fff; font-size: 1.15rem; }
 .login-marca .marca strong { background: none; color: #fff; -webkit-background-clip: initial; background-clip: initial; }
 .login-marca .marca-simbolo { background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
-.login-marca h1 { color: #fff; font-size: clamp(1.9rem, 1.2rem + 2.2vw, 3rem); max-width: 14ch; margin: 0 0 var(--s4); }
+.login-marca .login-titulo { font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; color: #fff; font-size: clamp(1.9rem, 1.2rem + 2.2vw, 3rem); max-width: 14ch; margin: 0 0 var(--s4); }
 .login-marca p { max-width: 42ch; font-size: 1.05rem; color: #e0e7ff; margin: 0; }
 .login-lista { list-style: none; margin: var(--s6) 0 0; padding: 0; display: grid; gap: var(--s3); }
 .login-lista li { display: flex; align-items: center; gap: var(--s3); color: #fff; font-weight: 500; }
@@ -165,7 +165,8 @@ main:focus { outline: none; }
 .login-marca small { color: #e0e7ff; }
 .login-form { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: var(--s7) var(--s5); background: var(--bg); }
 .login-caixa { width: 100%; max-width: 400px; }
-.login-caixa h2 { font-size: 1.6rem; margin: 0 0 var(--s2); }
+.login-caixa h1 { font-size: 1.75rem; margin: 0 0 var(--s2); }
+.login-alterna { margin: var(--s5) 0 var(--s2); font-weight: 500; }
 .login-caixa .botao { width: 100%; justify-content: center; margin-top: var(--s2); }
 .login-caixa .voltar { display: inline-flex; margin-top: var(--s5); font-size: 0.9rem; }
 @media (max-width: 899.98px) {

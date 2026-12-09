@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { DomainError } from "../models/errors";
 import { Services } from "../container";
-import { body, formulario, querJson } from "./helpers";
+import { body, flash, formulario, querJson } from "./helpers";
 
 /** Só aceita destinos internos depois do login (evita redirecionamento aberto). */
 function destinoSeguro(volta: unknown): string {
@@ -29,6 +29,27 @@ export function authController(s: Services) {
         res.status(e.status);
         if (querJson(req)) return res.json({ erro: e.message, campos: e.campos });
         res.render("auth/login", { titulo: "Entrar", valores: { login: b.login, volta: b.volta }, erros: e.campos, erro: e.message });
+      }
+    },
+
+    formCadastro(req: Request, res: Response) {
+      if (req.session.usuario) return res.redirect(303, "/painel");
+      res.render("auth/cadastro", { titulo: "Criar acesso", valores: {}, erros: {}, erro: null });
+    },
+
+    /** Primeiro acesso do funcionário já cadastrado pela TI */
+    async cadastrar(req: Request, res: Response) {
+      const b = body(req);
+      try {
+        const u = await s.usuarios.primeiroAcesso(b);
+        if (querJson(req)) return res.status(201).json(u);
+        flash(req, `Acesso criado! Entre com o login ${u.login}.`);
+        res.redirect(303, "/login");
+      } catch (e) {
+        if (!(e instanceof DomainError)) throw e;
+        res.status(e.status);
+        if (querJson(req)) return res.json({ erro: e.message, campos: e.campos });
+        res.render("auth/cadastro", { titulo: "Criar acesso", valores: { cpf: b.cpf, email: b.email, login: b.login }, erros: e.campos, erro: e.message });
       }
     },
 

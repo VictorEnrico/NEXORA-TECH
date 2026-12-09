@@ -80,6 +80,6 @@
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <main id="conteudo" tabindex="-1">
 <% } %>
-<% if (flash) { %>
+<% if (flash && usuario) { %>
   <div class="aviso aviso-<%= flash.tipo %>" role="<%= flash.tipo === 'erro' ? 'alert' : 'status' %>"><%= flash.texto %></div>
 <% } %>

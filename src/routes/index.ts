@@ -29,6 +29,8 @@ export function createRoutes(s: Services): Router {
   // Acesso (RF01, RF03)
   r.get("/login", auth.formLogin);
   r.post("/login", auth.login);
+  r.get("/cadastro", auth.formCadastro);
+  r.post("/cadastro", auth.cadastrar);
   r.post("/logout", auth.logout);
   r.use(exigirLogin);
   r.get("/painel", painel.index);
